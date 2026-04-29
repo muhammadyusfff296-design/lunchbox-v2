@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>LunchBox - Parhez Taomlar Platformasi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #a5d6a7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+            min-height: 700px;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            padding: 24px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #43a047;
+            box-shadow: 0 0 0 3px rgba(67,160,71,0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46,125,50,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46,125,50,0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #d32f2f, #f44336);
+            color: white;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .product-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-top: 4px;
+        }
+
+        .nutrition {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .navbar {
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            padding: 12px 24px;
+            gap: 20px;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s;
+            color: #999;
+        }
+
+        .nav-item.active {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .nav-item i {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .order-item {
+            background: #f9f9f9;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .admin-section {
+            background: #f5f5f5;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            margin: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: #2e7d32;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            width: 100%;
+            height: 150px;
+            background: #f0f0f0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Kirish sahifasi -->
+    <div id="loginPage" class="page active">
+        <div class="header">
+            <h1>🥗 LunchBox</h1>
+            <p>Salomatlik sari birinchi qadam</p>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Telefon raqam</label>
+                <input type="tel" id="loginPhone" placeholder="+998 XX XXX XX XX" required>
+            </div>
+            <div class="form-group">
+                <label>Parol</label>
+                <input type="password" id="loginPassword" placeholder="Parolingiz" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Kirish</button>
+        </form>
+        <button class="btn btn-secondary" style="margin-top: 12px;" onclick="showRegister()">Ro'yxatdan o'tish</button>
+        <button class="btn btn-secondary" style="margin-top: 12px;" onclick="showAdminLogin()">🔐 Admin kirish</button>
+    </div>
+
+    <!-- Ro'yxatdan o'tish sahifasi -->
+    <div id="registerPage" class="page">
+        <div class="header">
+            <h1>📝 Ro'yxatdan o'tish</h1>
+        </div>
+        <form id="registerForm">
+            <div class="form-group">
+                <label>Ism</label>
+                <input type="text" id="regFirstName" required>
+            </div>
+            <div class="form-group">
+                <label>Familiya</label>
+                <input type="text" id="regLastName" required>
+            </div>
+            <div class="form-group">
+                <label>Telefon raqam</label>
+                <input type="tel" id="regPhone" required>
+            </div>
+            <div class="form-group">
+                <label>Parol</label>
+                <input type="password" id="regPassword" required>
+            </div>
+            <div class="form-group">
+                <label>Bo'yi (sm)</label>
+                <input type="number" id="regHeight" required>
+            </div>
+            <div class="form-group">
+                <label>Vazni (kg)</label>
+                <input type="number" id="regWeight" required>
+            </div>
+            <div class="form-group">
+                <label>Maqsad</label>
+                <select id="regGoal" required>
+                    <option value="ozish">⚡ Ozish</option>
+                    <option value="saqlash">💪 Saqlab qolish</option>
+                    <option value="diabet">🩺 Diabet</option>
+                    <option value="fitnes">🏋️ Fitnes</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+        </form>
+    </div>
+
+    <!-- Mijoz Paneli -->
+    <div id="customerPage" class="page">
+        <div class="header">
+            <h1>🍽️ Bugungi menyu</h1>
+            <p id="userGreeting"></p>
+        </div>
+        <div id="productsList"></div>
+        <div class="navbar">
+            <div class="nav-item active" onclick="loadProducts()">
+                <i class="fas fa-utensils"></i>
+                <span>Menyu</span>
+            </div>
+            <div class="nav-item" onclick="showCart()">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Savat</span>
+            </div>
+            <div class="nav-item" onclick="showCustomerOrders()">
+                <i class="fas fa-history"></i>
+                <span>Buyurtmalar</span>
+            </div>
+            <div class="nav-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Chiqish</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">🔐 Admin Kirish</h2>
+            <input type="password" id="adminPassword" placeholder="Admin parol" style="margin-bottom: 16px;">
+            <button class="btn btn-primary" onclick="checkAdminLogin()">Kirish</button>
+            <button class="btn btn-secondary" style="margin-top: 12px;" onclick="closeAdminLogin()">Bekor qilish</button>
+        </div>
+    </div>
+
+    <!-- Admin Paneli -->
+    <div id="adminPage" class="page">
+        <div class="header">
+            <h1>👑 Admin Panel</h1>
+            <p>To'liq boshqaruv tizimi</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="statUsers">0</div>
+                <div class="stat-label">Foydalanuvchilar</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statProducts">0</div>
+                <div class="stat-label">Mahsulotlar</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statOrders">0</div>
+                <div class="stat-label">Buyurtmalar</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statRevenue">0</div>
+                <div class="stat-label">Umumiy daromad</div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3 style="margin-bottom: 16px;">👥 Foydalanuvchilar</h3>
+            <div id="adminUsersList"></div>
+        </div>
+
+        <div class="admin-section">
+            <h3 style="margin-bottom: 16px;">🏪 Sotuvchilar</h3>
+            <div id="adminVendorsList"></div>
+            <button class="btn btn-secondary" onclick="addVendor()" style="margin-top: 12px;">➕ Sotuvchi qo'shish</button>
+        </div>
+
+        <div class="admin-section">
+            <h3 style="margin-bottom: 16px;">🍽️ Mahsulotlar</h3>
+            <div id="adminProductsList"></div>
+            <button class="btn btn-secondary" onclick="showAddProductModal()" style="margin-top: 12px;">➕ Mahsulot qo'shish</button>
+        </div>
+
+        <div class="admin-section">
+            <h3 style="margin-bottom: 16px;">📦 Barcha buyurtmalar</h3>
+            <div id="adminOrdersList"></div>
+        </div>
+
+        <button class="btn btn-secondary" onclick="logoutFromAdmin()">🚪 Chiqish</button>
+    </div>
+
+    <!-- Buyurtma sahifasi -->
+    <div id="checkoutPage" class="page">
+        <div class="header">
+            <h1>🚚 Buyurtma</h1>
+        </div>
+        <div id="checkoutDetails"></div>
+        <div class="form-group">
+            <label>Yetkazib berish manzili *</label>
+            <input type="text" id="address" placeholder="Manzilingizni to'liq kiriting" required>
+        </div>
+        <div class="form-group">
+            <label>To'lov turi</label>
+            <select id="paymentMethod">
+                <option value="cash">💵 Naqd pul</option>
+                <option value="card">💳 Karta orqali</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" onclick="confirmOrder()">Buyurtma berish</button>
+        <button class="btn btn-secondary" style="margin-top: 12px;" onclick="goBackToCustomer()">⬅ Orqaga</button>
+    </div>
+
+    <!-- Rasm yuklash modal -->
+    <div id="imageUploadModal" class="modal">
+        <div class="modal-content">
+            <h3>Rasm yuklash</h3>
+            <input type="file" id="productImage" accept="image/*" onchange="previewImage()">
+            <div class="image-preview" id="imagePreview"></div>
+            <button class="btn btn-primary" onclick="saveProductImage()" style="margin-top: 12px;">Saqlash</button>
+            <button class="btn btn-secondary" onclick="closeImageModal()">Bekor qilish</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Ma'lumotlar bazasi
+    let currentUser = null;
+    let currentCart = [];
+    let pendingProductId = null;
+    let pendingImageData = null;
+    
+    let admins = JSON.parse(localStorage.getItem('admins') || '[{"id":1,"username":"Admin","password":"admin123","role":"super_admin"}]');
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+    let vendors = JSON.parse(localStorage.getItem('vendors') || '[{"id":1,"name":"LunchBox Kitchen","balance":0}]');
+    let products = JSON.parse(localStorage.getItem('products') || '[]');
+    let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+
+    // Default mahsulotlar
+    if(products.length === 0) {
+        products = [
+            {id:1, vendor_id:1, name:"🥗 Avokado Salat", description:"Yangi sabzavotlar", price:35000, kkal:320, protein:8, fat:22, carbs:18, quantity:50, image: null},
+            {id:2, vendor_id:1, name:"🐟 Grill Losos", description:"Bug'langan losos", price:55000, kkal:480, protein:35, fat:28, carbs:12, quantity:30, image: null},
+            {id:3, vendor_id:1, name:"🌾 Kinoa Bowl", description:"Superfood", price:42000, kkal:380, protein:14, fat:10, carbs:55, quantity:40, image: null},
+            {id:4, vendor_id:1, name:"🥤 Detoks Smoothie", description:"Sog'lom ichimlik", price:28000, kkal:150, protein:4, fat:2, carbs:30, quantity:60, image: null},
+        ];
+        localStorage.setItem('products', JSON.stringify(products));
+    }
+
+    function saveAllData() {
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('vendors', JSON.stringify(vendors));
+        localStorage.setItem('products', JSON.stringify(products));
+        localStorage.setItem('orders', JSON.stringify(orders));
+        localStorage.setItem('admins', JSON.stringify(admins));
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    // Kirish
+    document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('loginPhone').value;
+        const password = document.getElementById('loginPassword').value;
+        
+        const user = users.find(u => u.phone === phone && u.password === password);
+        if(user) {
+            currentUser = user;
+            loadProducts();
+            showPage('customerPage');
+            document.getElementById('userGreeting').innerHTML = `Salom, ${user.firstName}! 🎯 Maqsad: ${getGoalText(user.goal)}`;
+        } else {
+            alert("❌ Telefon raqam yoki parol xato!");
+        }
+    });
+
+    // Ro'yxatdan o'tish
+    document.getElementById('registerForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingUser = users.find(u => u.phone === document.getElementById('regPhone').value);
+        if(existingUser) {
+            alert("❌ Bu telefon raqam allaqachon ro'yxatdan o'tgan!");
+            return;
+        }
+        
+        const newUser = {
+            id: Date.now(),
+            firstName: document.getElementById('regFirstName').value,
+            lastName: document.getElementById('regLastName').value,
+            phone: document.getElementById('regPhone').value,
+            password: document.getElementById('regPassword').value,
+            height: document.getElementById('regHeight').value,
+            weight: document.getElementById('regWeight').value,
+            goal: document.getElementById('regGoal').value
+        };
+        
+        users.push(newUser);
+        saveAllData();
+        currentUser = newUser;
+        loadProducts();
+        showPage('customerPage');
+        document.getElementById('userGreeting').innerHTML = `Salom, ${newUser.firstName}! 🎯 Maqsad: ${getGoalText(newUser.goal)}`;
+    });
+
+    function showRegister() {
+        document.getElementById('registerForm').reset();
+        showPage('registerPage');
+    }
+
+    function logout() {
+        currentUser = null;
+        currentCart = [];
+        showPage('loginPage');
+        document.getElementById('loginForm').reset();
+    }
+
+    function getGoalText(goal) {
+        const goals = {ozish:"Ozish", saqlash:"Saqlash", diabet:"Diabet", fitnes:"Fitnes"};
+        return goals[goal] || goal;
+    }
+
+    function loadProducts() {
+        const container = document.getElementById('productsList');
+        if(!container) return;
+        container.innerHTML = '<h3 style="margin-bottom: 16px;">🥗 Bizning menyu</h3>';
+        products.forEach(product => {
+            container.innerHTML += `
+                <div class="product-card">
+                    <div class="product-header">
+                        <div class="product-image">
+                            ${product.image ? `<img src="${product.image}" alt="${product.name}">` : `<span style="font-size: 40px;">${product.name.charAt(0)}</span>`}
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">${product.price.toLocaleString()} so'm</div>
+                            <div class="nutrition">🔥 ${product.kkal} kkal | 🥩 ${product.protein}g | 🍗 ${product.fat}g | 🍚 ${product.carbs}g</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addToCart(${product.id})">🛒 Savatga (+)</button>
+                </div>
+            `;
+        });
+    }
+
+    window.addToCart = (productId) => {
+        const product = products.find(p => p.id === productId);
+        if(product && product.quantity > 0) {
+            currentCart.push({...product});
+            alert(`✅ ${product.name} savatga qo'shildi!`);
+        } else {
+            alert("❌ Mahsulot tugagan!");
+        }
+    };
+
+    window.showCart = () => {
+        const container = document.getElementById('productsList');
+        if(currentCart.length === 0) {
+            container.innerHTML = '<div class="admin-section"><p>📭 Savat bo\'sh</p></div>';
+            return;
+        }
+        let total = 0;
+        let html = '<h3>🛒 Savatim</h3>';
+        currentCart.forEach((item, idx) => {
+            total += item.price;
+            html += `
+                <div class="product-card">
+                    <div><strong>${item.name}</strong> - ${item.price.toLocaleString()} so'm</div>
+                    <button class="btn btn-secondary" style="margin-top:8px" onclick="removeFromCart(${idx})">❌ O'chirish</button>
+                </div>
+            `;
+        });
+        html += `<div class="admin-section"><strong>Jami: ${total.toLocaleString()} so'm</strong></div>`;
+        html += `<button class="btn btn-primary" onclick="proceedToCheckout()">Buyurtma berish</button>`;
+        container.innerHTML = html;
+    };
+
+    window.removeFromCart = (idx) => { currentCart.splice(idx,1); showCart(); };
+    
+    window.proceedToCheckout = () => {
+        if(currentCart.length === 0) { alert("Mahsulot tanlang!"); return; }
+        const total = currentCart.reduce((s,i) => s + i.price, 0);
+        document.getElementById('checkoutDetails').innerHTML = `
+            <div class="admin-section">
+                <h4>Mahsulotlar:</h4>
+                ${currentCart.map(p => `<p>• ${p.name} - ${p.price.toLocaleString()} so'm</p>`).join('')}
+                <h4>Jami: ${total.toLocaleString()} so'm</h4>
+            </div>
+        `;
+        showPage('checkoutPage');
+    };
+
+    window.confirmOrder = () => {
+        const address = document.getElementById('address').value;
+        const payment = document.getElementById('paymentMethod').value;
+        
+        if(!address) {
+            alert("❌ Iltimos, yetkazib berish manzilini kiriting!");
+            return;
+        }
+        
+        const total = currentCart.reduce((s,i) => s + i.price, 0);
+        const newOrder = {
+            id: Date.now(),
+            user_id: currentUser.id,
+            userName: `${currentUser.firstName} ${currentUser.lastName}`,
+            userPhone: currentUser.phone,
+            userAddress: address,
+            products: currentCart.map(p => ({name: p.name, price: p.price})),
+            total: total,
+            address: address,
+            payment: payment === 'cash' ? 'Naqd' : 'Karta',
+            status: "Yangi",
+            date: new Date().toLocaleString()
+        };
+        orders.push(newOrder);
+        saveAllData();
+        alert(`✅ Buyurtma qabul qilindi!\n📍 Manzil: ${address}\n💵 To'lov: ${newOrder.payment}`);
+        currentCart = [];
+        loadProducts();
+        showPage('customerPage');
+    };
+
+    window.showCustomerOrders = () => {
+        const userOrders = orders.filter(o => o.user_id === currentUser.id);
+        const container = document.getElementById('productsList');
+        if(userOrders.length === 0) {
+            container.innerHTML = '<div class="admin-section"><p>📋 Sizning buyurtmalaringiz yo\'q</p></div>';
+            return;
+        }
+        container.innerHTML = '<h3>📋 Mening buyurtmalarim</h3>';
+        userOrders.forEach(order => {
+            container.innerHTML += `<div class="order-item">
+                <strong>#${order.id}</strong> | ${order.date}<br>
+                📍 ${order.address}<br>
+                💰 ${order.total.toLocaleString()} so'm | 💳 ${order.payment}<br>
+                <span class="badge ${order.status === 'Yangi' ? 'badge-warning' : 'badge-success'}">${order.status}</span>
+            </div>`;
+        });
+    };
+
+    window.goBackToCustomer = () => { loadProducts(); showPage('customerPage'); };
+
+    // Admin qismi
+    function showAdminLogin() { document.getElementById('adminLoginModal').classList.add('active'); }
+    function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('active'); }
+
+    window.checkAdminLogin = () => {
+        const password = document.getElementById('adminPassword').value;
+        const admin = admins.find(a => a.password === password);
+        if(admin) {
+            closeAdminLogin();
+            loadAdminPanel();
+            showPage('adminPage');
+            document.getElementById('adminPassword').value = '';
+        } else {
+            alert("❌ Parol xato!");
+        }
+    };
+
+    function loadAdminPanel() {
+        document.getElementById('statUsers').innerText = users.length;
+        document.getElementById('statProducts').innerText = products.length;
+        document.getElementById('statOrders').innerText = orders.length;
+        const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
+        document.getElementById('statRevenue').innerText = totalRevenue.toLocaleString();
+        
+        // Foydalanuvchilar
+        const usersDiv = document.getElementById('adminUsersList');
+        usersDiv.innerHTML = '';
+        users.forEach(user => {
+            usersDiv.innerHTML += `<div class="order-item">
+                <strong>${user.firstName} ${user.lastName}</strong><br>
+                📞 ${user.phone}<br>
+                🎯 ${getGoalText(user.goal)}<br>
+                📏 ${user.height}cm | ${user.weight}kg<br>
+                <button class="btn btn-secondary" style="margin-top:8px" onclick="deleteUser(${user.id})">🗑 O'chirish</button>
+            </div>`;
+        });
+        
+        // Sotuvchilar
+        const vendorsDiv = document.getElementById('adminVendorsList');
+        vendorsDiv.innerHTML = '';
+        vendors.forEach(vendor => {
+            vendorsDiv.innerHTML += `<div class="order-item">
+                <strong>🏪 ${vendor.name}</strong><br>
+                💰 Balans: ${vendor.balance.toLocaleString()} so'm<br>
+                <button class="btn btn-secondary" style="margin-top:8px" onclick="deleteVendor(${vendor.id})">🗑 O'chirish</button>
+            </div>`;
+        });
+        
+        // Mahsulotlar
+        const productsDiv = document.getElementById('adminProductsList');
+        productsDiv.innerHTML = '';
+        products.forEach(product => {
+            productsDiv.innerHTML += `<div class="order-item">
+                <div style="display:flex; gap:12px;">
+                    <div style="width:60px;height:60px;background:#e0e0e0;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                        ${product.image ? `<img src="${product.image}" style="width:100%;height:100%;object-fit:cover;">` : '🍽️'}
+                    </div>
+                    <div style="flex:1">
+                        <strong>${product.name}</strong><br>
+                        💰 ${product.price.toLocaleString()} so'm | 🔥 ${product.kkal} kkal<br>
+                        📦 ${product.quantity} dona
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="margin-top:8px" onclick="deleteProduct(${product.id})">🗑 O'chirish</button>
+                <button class="btn btn-secondary" style="margin-top:8px;margin-left:8px" onclick="uploadImageForProduct(${product.id})">📷 Rasm qo'shish</button>
+            </div>`;
+        });
+        
+        // Buyurtmalar - Barcha buyurtmalar
+        const ordersDiv = document.getElementById('adminOrdersList');
+        ordersDiv.innerHTML = '';
+        orders.forEach(order => {
+            ordersDiv.innerHTML += `<div class="order-item">
+                <strong>#${order.id}</strong> - ${order.userName}<br>
+                📞 ${order.userPhone}<br>
+                📍 ${order.address}<br>
+                💰 ${order.total.toLocaleString()} so'm | 💳 ${order.payment}<br>
+                📅 ${order.date}<br>
+                Mahsulotlar: ${order.products.map(p => p.name).join(', ')}<br>
+                <select onchange="updateOrderStatus(${order.id}, this.value)" style="margin-top:8px">
+                    <option ${order.status === 'Yangi' ? 'selected' : ''}>Yangi</option>
+                    <option ${order.status === 'Tayyor' ? 'selected' : ''}>Tayyor</option>
+                    <option ${order.status === 'Yetkazilmoqda' ? 'selected' : ''}>Yetkazilmoqda</option>
+                    <option ${order.status === 'Yetkazildi' ? 'selected' : ''}>Yetkazildi</option>
+                </select>
+            </div>`;
+        });
+    }
+
+    window.updateOrderStatus = (orderId, newStatus) => {
+        const order = orders.find(o => o.id === orderId);
+        if(order) { order.status = newStatus; saveAllData(); loadAdminPanel(); }
+    };
+
+    window.deleteUser = (id) => { if(confirm("Foydalanuvchini o'chirilsin?")) { users = users.filter(u => u.id !== id); saveAllData(); loadAdminPanel(); } };
+    window.deleteVendor = (id) => { if(confirm("Sotuvchini o'chirilsin?")) { vendors = vendors.filter(v => v.id !== id); saveAllData(); loadAdminPanel(); } };
+    window.deleteProduct = (id) => { if(confirm("Mahsulotni o'chirilsin?")) { products = products.filter(p => p.id !== id); saveAllData(); loadAdminPanel(); loadProducts(); } };
+
+    function addVendor() {
+        const name = prompt("Sotuvchi nomi:");
+        if(name) {
+            vendors.push({id: Date.now(), name: name, balance: 0});
+            saveAllData();
+            alert("✅ Sotuvchi qo'shildi!");
+            loadAdminPanel();
+        }
+    }
+
+    function showAddProductModal() {
+        const name = prompt("Mahsulot nomi:");
+        const price = prompt("Narxi (so'm):");
+        const kkal = prompt("Kaloriya (kkal):");
+        if(name && price && kkal) {
+            const newProduct = {
+                id: Date.now(), vendor_id: 1, name: name,
+                description: "Yangi mahsulot", price: parseInt(price),
+                kkal: parseInt(kkal), protein: 10, fat: 5, carbs: 20, quantity: 100, image: null
+            };
+            products.push(newProduct);
+            saveAllData();
+            alert("✅ Mahsulot qo'shildi!");
+            loadAdminPanel();
+            loadProducts();
+        }
+    }
+
+    window.uploadImageForProduct = (productId) => {
+        pendingProductId = productId;
+        document.getElementById('imageUploadModal').classList.add('active');
+        document.getElementById('productImage').value = '';
+        document.getElementById('imagePreview').innerHTML = '';
+    };
+
+    function previewImage() {
+        const file = document.getElementById('productImage').files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                pendingImageData = e.target.result;
+                document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function saveProductImage() {
+        if(pendingProductId && pendingImageData) {
+            const product = products.find(p => p.id === pendingProductId);
+            if(product) {
+                product.image = pendingImageData;
+                saveAllData();
+                alert("✅ Rasm muvaffaqiyatli yuklandi!");
+                loadAdminPanel();
+                loadProducts();
+            }
+        }
+        closeImageModal();
+    }
+
+    function closeImageModal() {
+        document.getElementById('imageUploadModal').classList.remove('active');
+        pendingProductId = null;
+        pendingImageData = null;
+    }
+
+    window.logoutFromAdmin = () => { showPage('loginPage'); };
+    window.closeImageModal = closeImageModal;
+    window.saveProductImage = saveProductImage;
+    window.previewImage = previewImage;
+</script>
+</body>
+</html>
